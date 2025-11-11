@@ -1,7 +1,4 @@
 
-import fs from 'fs';
-import path from 'path';
-
 export interface KrakenConfig {
   apiKey: string;
   apiSecret: string;
@@ -10,31 +7,21 @@ export interface KrakenConfig {
 }
 
 /**
- * Load Kraken credentials from the secrets file
+ * Load Kraken credentials from environment variables
  */
 export function loadKrakenCredentials(): KrakenConfig {
   try {
-    const secretsPath = path.join(process.env.HOME || '/home/ubuntu', '.config/abacusai_auth_secrets.json');
-    
-    if (!fs.existsSync(secretsPath)) {
-      throw new Error(`Secrets file not found at ${secretsPath}`);
-    }
-
-    const secretsContent = fs.readFileSync(secretsPath, 'utf-8');
-    const secrets = JSON.parse(secretsContent);
-
-    // Note: The service name is lowercase 'kraken' in the secrets file
-    if (!secrets.kraken || !secrets.kraken.secrets) {
-      throw new Error('Kraken credentials not found in secrets file');
-    }
-
-    // Note: The keys are lowercase with underscores in the secrets file
-    const apiKey = secrets.kraken.secrets.api_key?.value;
-    const apiSecret = secrets.kraken.secrets.api_secret?.value;
+    // Read credentials from environment variables
+    const apiKey = process.env.KRAKEN_API_KEY;
+    const apiSecret = process.env.KRAKEN_API_SECRET;
 
     if (!apiKey || !apiSecret) {
-      throw new Error('Kraken api_key or api_secret not found in secrets file');
+      throw new Error(
+        'Kraken API credentials not found. Please set KRAKEN_API_KEY and KRAKEN_API_SECRET environment variables.'
+      );
     }
+
+    console.log('✓ Kraken credentials loaded successfully from environment variables');
 
     return {
       apiKey,
