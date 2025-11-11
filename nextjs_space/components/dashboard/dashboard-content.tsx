@@ -1,0 +1,236 @@
+
+"use client"
+
+import { useSession, signOut } from "next-auth/react"
+import { useState, useEffect } from "react"
+import { motion } from "framer-motion"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { 
+  BarChart3, 
+  TrendingUp, 
+  Shield, 
+  Zap, 
+  Settings, 
+  LogOut, 
+  User,
+  Globe,
+  Moon,
+  Sun,
+  Activity,
+  DollarSign,
+  Target,
+  AlertTriangle,
+  Brain
+} from "lucide-react"
+import Link from "next/link"
+
+export function DashboardContent() {
+  const { data: session, status } = useSession() || {}
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  if (!mounted || status === "loading") {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-400"></div>
+      </div>
+    )
+  }
+
+  if (status === "unauthenticated") {
+    return null // Will be redirected by page component
+  }
+
+  const handleSignOut = () => {
+    signOut({ callbackUrl: "/" })
+  }
+
+  const portfolioMetrics = [
+    { title: "Capital Atual", value: "R$ 10.000,00", change: "+0%", icon: <DollarSign className="h-6 w-6 text-green-400" /> },
+    { title: "PnL Diário", value: "+R$ 0,00", change: "+0%", icon: <TrendingUp className="h-6 w-6 text-green-400" /> },
+    { title: "Ativos Ativos", value: "0/100", change: "Aguardando", icon: <Activity className="h-6 w-6 text-blue-400" /> },
+    { title: "Risk Score", value: "Baixo", change: "Seguro", icon: <Shield className="h-6 w-6 text-green-400" /> },
+  ]
+
+  const campaignStatus = {
+    status: "DRAFT",
+    daysRemaining: 30,
+    assetsSelected: 0,
+    totalTrades: 0
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-900">
+      {/* Header */}
+      <header className="bg-slate-800 border-b border-slate-700">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center space-x-4">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-yellow-400 bg-clip-text text-transparent">
+                DELFOS
+              </h1>
+              <span className="text-slate-400">Dashboard</span>
+            </div>
+            <div className="flex items-center space-x-4">
+              <div className="text-slate-300">
+                Olá, {session?.user?.name || session?.user?.email}
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleSignOut}
+                className="text-slate-400 hover:text-white"
+              >
+                <LogOut className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Welcome Message */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="mb-8"
+        >
+          <div className="bg-gradient-to-r from-blue-600/20 to-purple-600/20 rounded-lg p-6 border border-blue-500/20">
+            <div className="flex items-start justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-white mb-2">
+                  Bem-vindo à DELFOS! 🚀
+                </h2>
+                <p className="text-slate-300 mb-4">
+                  Sua plataforma de trading inteligente está pronta. Em breve você poderá operar até 100 criptomoedas simultaneamente com nossa IA avançada.
+                </p>
+                <div className="flex items-center space-x-2 text-yellow-400">
+                  <Brain className="h-5 w-5" />
+                  <span className="text-sm">Fase 1 - Fundação Completa</span>
+                </div>
+              </div>
+              <div className="text-blue-400">
+                <Target className="h-12 w-12" />
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Campaign Status */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+          className="mb-8"
+        >
+          <Card className="bg-slate-800 border-slate-700">
+            <CardHeader>
+              <CardTitle className="text-white flex items-center">
+                <Activity className="h-5 w-5 mr-2 text-blue-400" />
+                Status da Campanha
+              </CardTitle>
+              <CardDescription className="text-slate-400">
+                Configuração inicial - Próximas fases incluirão trading automatizado
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="text-center p-4 bg-slate-700/50 rounded-lg">
+                  <div className="text-2xl font-bold text-yellow-400">PREPARAÇÃO</div>
+                  <div className="text-slate-400 text-sm">Status</div>
+                </div>
+                <div className="text-center p-4 bg-slate-700/50 rounded-lg">
+                  <div className="text-2xl font-bold text-white">30</div>
+                  <div className="text-slate-400 text-sm">Dias Disponíveis</div>
+                </div>
+                <div className="text-center p-4 bg-slate-700/50 rounded-lg">
+                  <div className="text-2xl font-bold text-white">0/100</div>
+                  <div className="text-slate-400 text-sm">Ativos Selecionados</div>
+                </div>
+                <div className="text-center p-4 bg-slate-700/50 rounded-lg">
+                  <div className="text-2xl font-bold text-white">0</div>
+                  <div className="text-slate-400 text-sm">Trades Executados</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Portfolio Metrics */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="mb-8"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {portfolioMetrics.map((metric, index) => (
+              <Card key={index} className="bg-slate-800 border-slate-700 hover:bg-slate-800/80 transition-colors">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-slate-300">
+                    {metric.title}
+                  </CardTitle>
+                  {metric.icon}
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-white">{metric.value}</div>
+                  <p className="text-xs text-slate-400">
+                    {metric.change}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Next Steps */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.3 }}
+        >
+          <Card className="bg-slate-800 border-slate-700">
+            <CardHeader>
+              <CardTitle className="text-white flex items-center">
+                <Zap className="h-5 w-5 mr-2 text-yellow-400" />
+                Próximas Etapas do Desenvolvimento
+              </CardTitle>
+              <CardDescription className="text-slate-400">
+                Roadmap das próximas funcionalidades da plataforma DELFOS
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="flex items-center space-x-3 p-3 bg-green-500/20 rounded-lg border border-green-500/30">
+                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                  <span className="text-green-400 font-medium">✓ Fase 1 - Fundação e Autenticação (Completa)</span>
+                </div>
+                <div className="flex items-center space-x-3 p-3 bg-blue-500/20 rounded-lg border border-blue-500/30">
+                  <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
+                  <span className="text-blue-400 font-medium">🔄 Fase 2 - Seleção de Ativos e IA</span>
+                </div>
+                <div className="flex items-center space-x-3 p-3 bg-slate-700/50 rounded-lg border border-slate-600">
+                  <div className="w-2 h-2 bg-slate-400 rounded-full"></div>
+                  <span className="text-slate-400">⏳ Fase 3 - Execução Automatizada</span>
+                </div>
+                <div className="flex items-center space-x-3 p-3 bg-slate-700/50 rounded-lg border border-slate-600">
+                  <div className="w-2 h-2 bg-slate-400 rounded-full"></div>
+                  <span className="text-slate-400">⏳ Fase 4 - Gestão Avançada de Risco</span>
+                </div>
+                <div className="flex items-center space-x-3 p-3 bg-slate-700/50 rounded-lg border border-slate-600">
+                  <div className="w-2 h-2 bg-slate-400 rounded-full"></div>
+                  <span className="text-slate-400">⏳ Fase 5 - Integrações e Relatórios</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+    </div>
+  )
+}

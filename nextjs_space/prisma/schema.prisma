@@ -1,0 +1,227 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/delfos_platform/nextjs_space/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+// === USER MANAGEMENT & AUTH ===
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String?   // Nullable for OAuth users
+  name          String?
+  emailVerified DateTime?
+  image         String?
+  role          UserRole  @default(USER)
+  
+  // DELFOS specific fields
+  language         String @default("pt-BR") // pt-BR, en
+  theme            String @default("dark")   // dark, light
+  riskProfile      String @default("balanced") // conservative, balanced, aggressive
+  experienceLevel  String @default("beginner") // beginner, intermediate, pro
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  accounts    Account[]
+  sessions    Session[]
+  preferences UserPreferences?
+  campaigns   Campaign[]
+
+  @@map("users")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+model UserPreferences {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Notification preferences
+  emailNotifications    Boolean @default(true)
+  browserNotifications  Boolean @default(true)
+  tradingAlerts        Boolean @default(true)
+  riskAlerts           Boolean @default(true)
+  
+  // AI Assistant preferences
+  aiAssistantEnabled   Boolean @default(true)
+  aiExplanationLevel   String  @default("balanced") // simple, balanced, technical
+  
+  // Dashboard preferences
+  dashboardLayout      Json?   // Saved dashboard configuration
+  favoriteMetrics      String[] // Array of preferred metrics
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("user_preferences")
+}
+
+// === TRADING CAMPAIGNS ===
+model Campaign {
+  id          String   @id @default(cuid())
+  name        String
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  status      CampaignStatus @default(DRAFT)
+  startDate   DateTime?
+  endDate     DateTime?
+  duration    Int      @default(30) // days
+  
+  // Capital management
+  initialCapital Decimal @db.Decimal(20, 8)
+  currentCapital Decimal @db.Decimal(20, 8)
+  
+  // Risk parameters
+  riskPerTradeBps      Int @default(20)      // 20 basis points
+  clusterCapPct        Decimal @default(0.12) @db.Decimal(5, 4)  // 12%
+  clusterStopDailyPct  Decimal @default(-0.015) @db.Decimal(6, 5) // -1.5%
+  globalStopDailyPct   Decimal @default(-0.024) @db.Decimal(6, 5) // -2.4%
+  campaignStopPct      Decimal @default(-0.10) @db.Decimal(5, 4)  // -10%
+  
+  // Strategy parameters
+  targetAssetsCount    Int @default(100)
+  clustersCount        Int @default(10)
+  rebalanceHours       Int @default(8)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  campaigns_performance CampaignPerformance[]
+  @@map("campaigns")
+}
+
+// === CAMPAIGN PERFORMANCE TRACKING ===
+model CampaignPerformance {
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  
+  date       DateTime @db.Date
+  
+  // Performance metrics
+  pnlDaily      Decimal @db.Decimal(20, 8)
+  pnlCumulative Decimal @db.Decimal(20, 8)
+  equity        Decimal @db.Decimal(20, 8)
+  
+  // Risk metrics
+  var95         Decimal? @db.Decimal(8, 6)  // Value at Risk 95%
+  es95          Decimal? @db.Decimal(8, 6)  // Expected Shortfall 95%
+  drawdown      Decimal? @db.Decimal(8, 6)  // Current drawdown
+  maxDrawdown   Decimal? @db.Decimal(8, 6)  // Maximum drawdown so far
+  
+  // Trading metrics
+  tradesCount   Int     @default(0)
+  hitRate       Decimal? @db.Decimal(5, 4) // Win rate
+  avgWin        Decimal? @db.Decimal(8, 6)
+  avgLoss       Decimal? @db.Decimal(8, 6)
+  profitFactor  Decimal? @db.Decimal(8, 4)
+  
+  // Cost metrics
+  feesTotal     Decimal @default(0) @db.Decimal(20, 8)
+  slippageTotal Decimal @default(0) @db.Decimal(20, 8)
+  taxesTotal    Decimal @default(0) @db.Decimal(20, 8)
+  
+  // Data quality metrics
+  stalenessAvg  Decimal? @db.Decimal(6, 3) // Average staleness in seconds
+  uptimePct     Decimal? @db.Decimal(5, 4) // Connection uptime percentage
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([campaignId, date])
+  @@map("campaign_performance")
+}
+
+// === SYSTEM CONFIGURATION ===
+model SystemConfig {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+  type  String // string, number, boolean, json
+  
+  description String?
+  category    String? // api, trading, risk, ui
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("system_config")
+}
+
+// === CONTACT FORMS & USER INQUIRIES ===
+model ContactSubmission {
+  id      String @id @default(cuid())
+  name    String
+  email   String
+  subject String?
+  message String @db.Text
+  status  String @default("new") // new, read, responded, closed
+  formType String @default("contact") // contact, support, feedback
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("contact_submissions")
+}
+
+// === ENUMS ===
+enum UserRole {
+  USER
+  ADMIN
+  TRADER
+  AUDITOR
+}
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
+  STOPPED
+  ERROR
+}
