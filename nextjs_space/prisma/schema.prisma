@@ -666,3 +666,180 @@ enum PositionStatus {
   CLOSED
   LIQUIDATED
 }
+
+// ============================================
+// FASE 5: AI ASSISTANT & INTELLIGENT AUTOMATION
+// ============================================
+
+model AIConversation {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String   @default("Nova Conversa")
+  status      String   @default("active") // active, archived
+  
+  // Context tracking
+  lastContext Json?    // Último contexto de mercado usado
+  messageCount Int     @default(0)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  messages    AIMessage[]
+  
+  @@index([userId, status])
+  @@index([createdAt])
+  @@map("ai_conversations")
+}
+
+model AIMessage {
+  id             String   @id @default(cuid())
+  conversationId String
+  conversation   AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  
+  role           String   // user, assistant, system
+  content        String   @db.Text
+  
+  // Metadata
+  tokens         Int?     // Tokens usados nesta mensagem
+  model          String?  // Modelo LLM usado
+  
+  // Context at time of message
+  marketContext  Json?    // Estado do mercado quando a mensagem foi enviada
+  
+  createdAt      DateTime @default(now())
+  
+  @@index([conversationId, createdAt])
+  @@map("ai_messages")
+}
+
+model AIRecommendation {
+  id          String   @id @default(cuid())
+  userId      String
+  
+  // Recommendation details
+  type        String   // "entry", "exit", "hold", "rebalance"
+  symbol      String   // BTC/USD, ETH/USD
+  action      String   // "buy", "sell", "hold"
+  
+  // Price recommendations
+  suggestedPrice    Float?
+  stopLoss          Float?
+  takeProfit        Float?
+  positionSize      Float?  // Suggested position size (% or absolute)
+  
+  // Reasoning
+  reasoning         String   @db.Text
+  confidence        Float?   // 0-1 confidence score
+  
+  // Market context
+  marketConditions  Json?    // Market state at time of recommendation
+  technicalFactors  Json?    // Technical indicators used
+  
+  // Status tracking
+  status            String   @default("pending") // pending, accepted, rejected, executed, expired
+  userFeedback      String?  // User notes on the recommendation
+  
+  // Execution tracking
+  executedAt        DateTime?
+  executionPrice    Float?
+  outcome           String?  // "success", "stop_loss", "take_profit", "manual_close"
+  
+  // Metadata
+  model             String?  // LLM model used
+  confidence_raw    Json?    // Raw confidence metrics
+  
+  validUntil        DateTime? // Expiration for time-sensitive recommendations
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  @@index([userId, status])
+  @@index([symbol])
+  @@index([createdAt])
+  @@map("ai_recommendations")
+}
+
+model AIAnalysis {
+  id          String   @id @default(cuid())
+  userId      String?  // Null for system-wide analyses
+  
+  // Analysis type
+  type        String   // "market_overview", "asset_analysis", "trend_analysis", "risk_assessment"
+  scope       String   // "global", "cluster", "asset"
+  
+  // Target
+  symbol      String?  // For asset-specific analysis
+  clusterId   Int?     // For cluster analysis
+  
+  // Analysis content
+  title       String
+  summary     String   @db.Text
+  details     Json?    // Structured analysis data
+  
+  // Insights & findings
+  insights    String[] // Key insights array
+  warnings    String[] // Risk warnings
+  opportunities String[] // Trading opportunities identified
+  
+  // Metrics analyzed
+  metrics     Json?    // Metrics used in analysis
+  
+  // AI metadata
+  model       String?  // LLM model used
+  confidence  Float?   // Overall confidence in analysis
+  
+  // Status
+  status      String   @default("completed") // processing, completed, failed
+  
+  // Validity
+  validUntil  DateTime? // When this analysis becomes stale
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([userId, type])
+  @@index([symbol])
+  @@index([createdAt])
+  @@index([status])
+  @@map("ai_analyses")
+}
+
+model AIAlert {
+  id          String   @id @default(cuid())
+  userId      String
+  
+  // Alert classification
+  type        String   // "price", "volatility", "volume", "risk", "opportunity"
+  severity    String   // "info", "warning", "critical"
+  priority    Int      @default(0) // 0-10, higher = more urgent
+  
+  // Alert content
+  title       String
+  message     String   @db.Text
+  
+  // Context
+  symbol      String?  // Related asset
+  positionId  String?  // Related position
+  triggeredValue Float? // Value that triggered the alert
+  threshold   Float?   // Threshold that was crossed
+  
+  // Actionable recommendations
+  suggestedAction String? @db.Text
+  actionRequired  Boolean @default(false)
+  
+  // Status
+  status      String   @default("new") // new, read, acknowledged, acted, dismissed
+  readAt      DateTime?
+  actedAt     DateTime?
+  
+  // Metadata
+  source      String   @default("ai_assistant") // ai_assistant, risk_engine, market_monitor
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([userId, status])
+  @@index([type, severity])
+  @@index([createdAt])
+  @@map("ai_alerts")
+}
