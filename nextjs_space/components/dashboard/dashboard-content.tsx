@@ -114,7 +114,7 @@ export function DashboardContent() {
                 </p>
                 <div className="flex items-center space-x-2 text-green-400">
                   <Brain className="h-5 w-5" />
-                  <span className="text-sm">Fase 2 - Integração com Kraken Completa</span>
+                  <span className="text-sm">Fase 4 - Execução Automatizada Completa</span>
                 </div>
               </div>
               <div className="text-blue-400">
@@ -215,11 +215,52 @@ export function DashboardContent() {
           </Link>
         </motion.div>
 
-        {/* Market Overview */}
+        {/* Execution Engine Card */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
+          className="mb-8"
+        >
+          <Link href="/dashboard/execution">
+            <Card className="bg-gradient-to-r from-green-600/20 to-blue-600/20 border-green-500/30 hover:border-green-500/50 transition-all cursor-pointer group">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center justify-between">
+                  <div className="flex items-center">
+                    <Zap className="h-5 w-5 mr-2 text-green-400" />
+                    Motor de Execução
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-green-400 group-hover:translate-x-1 transition-transform" />
+                </CardTitle>
+                <CardDescription className="text-slate-300">
+                  Sistema automatizado de execução com ordens OCO, stop-loss (-3%) e take-profit (+6%)
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center space-x-4 text-sm">
+                  <div className="flex items-center text-green-300">
+                    <Shield className="h-4 w-4 mr-1" />
+                    <span>Proteção Automática</span>
+                  </div>
+                  <div className="flex items-center text-blue-300">
+                    <Zap className="h-4 w-4 mr-1" />
+                    <span>Execução Rápida</span>
+                  </div>
+                  <div className="flex items-center text-yellow-300">
+                    <TrendingUp className="h-4 w-4 mr-1" />
+                    <span>OCO Orders</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+        </motion.div>
+
+        {/* Market Overview */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.35 }}
           className="mb-8"
         >
           <div className="flex justify-between items-center mb-4">
@@ -260,13 +301,13 @@ export function DashboardContent() {
                   <div className="w-2 h-2 bg-green-400 rounded-full"></div>
                   <span className="text-green-400 font-medium">✓ Fase 2 - Integração Kraken API (Completa)</span>
                 </div>
-                <div className="flex items-center space-x-3 p-3 bg-blue-500/20 rounded-lg border border-blue-500/30">
-                  <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
-                  <span className="text-blue-400 font-medium">🔄 Fase 3 - Seleção de Ativos e IA</span>
+                <div className="flex items-center space-x-3 p-3 bg-green-500/20 rounded-lg border border-green-500/30">
+                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                  <span className="text-green-400 font-medium">✓ Fase 3 - Seleção de Ativos e IA (Completa)</span>
                 </div>
-                <div className="flex items-center space-x-3 p-3 bg-slate-700/50 rounded-lg border border-slate-600">
-                  <div className="w-2 h-2 bg-slate-400 rounded-full"></div>
-                  <span className="text-slate-400">⏳ Fase 4 - Execução Automatizada</span>
+                <div className="flex items-center space-x-3 p-3 bg-green-500/20 rounded-lg border border-green-500/30">
+                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                  <span className="text-green-400 font-medium">✓ Fase 4 - Execução Automatizada (Completa)</span>
                 </div>
                 <div className="flex items-center space-x-3 p-3 bg-slate-700/50 rounded-lg border border-slate-600">
                   <div className="w-2 h-2 bg-slate-400 rounded-full"></div>

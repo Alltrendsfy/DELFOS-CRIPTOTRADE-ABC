@@ -63,6 +63,10 @@ model User {
   preferences UserPreferences?
   campaigns   Campaign[]
   balances    AccountBalance[]
+  riskConfig  RiskConfig?
+  positions   Position[]
+  orders      Order[]
+  trades      Trade[]
 
   @@map("users")
 }
@@ -553,4 +557,112 @@ enum SelectionStatus {
   ACTIVE
   SUPERSEDED
   ARCHIVED
+}
+
+// ============================================
+// FASE 4: EXECUTION ENGINE & RISK MANAGEMENT
+// ============================================
+
+model RiskConfig {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  stopLossPercent   Float    @default(3.0)   // % de stop loss padrão
+  takeProfitPercent Float    @default(6.0)   // % de take profit padrão
+  maxPositionSize   Float    @default(0.05)  // 5% do portfolio por posição
+  maxExposure       Float    @default(0.30)  // 30% exposição máxima total
+  riskPerTrade      Float    @default(0.02)  // 2% de risco por trade
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("risk_configs")
+}
+
+model Position {
+  id            String   @id @default(cuid())
+  userId        String
+  symbol        String   // Ex: BTC/USD
+  side          String   // "buy" ou "sell"
+  entryPrice    Float    // Preço de entrada
+  quantity      Float    // Quantidade de ativos
+  stopLoss      Float?   // Preço de stop loss
+  takeProfit    Float?   // Preço de take profit
+  currentPrice  Float?   // Preço atual (atualizado periodicamente)
+  unrealizedPnL Float    @default(0) // Lucro/prejuízo não realizado
+  status        String   @default("open") // open, closed, liquidated
+  openedAt      DateTime @default(now())
+  closedAt      DateTime?
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders        Order[]
+  trades        Trade[]
+
+  @@index([userId, status])
+  @@index([symbol])
+  @@map("positions")
+}
+
+model Order {
+  id          String    @id @default(cuid())
+  userId      String
+  positionId  String?
+  symbol      String
+  type        String    // market, limit, stop-loss, take-profit
+  side        String    // buy, sell
+  quantity    Float
+  price       Float?    // Para ordens limit/stop
+  stopPrice   Float?    // Para stop-loss orders
+  status      String    @default("pending") // pending, open, filled, cancelled, failed
+  krakenId    String?   @unique // ID da ordem na Kraken
+  executedQty Float     @default(0)
+  executedAvgPrice Float?
+  errorMsg    String?
+  isOCO       Boolean   @default(false) // Parte de ordem OCO
+  ocoGroupId  String?   // Identificador do grupo OCO
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  filledAt    DateTime?
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  position    Position? @relation(fields: [positionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+  @@index([krakenId])
+  @@index([ocoGroupId])
+  @@map("orders")
+}
+
+model Trade {
+  id           String   @id @default(cuid())
+  userId       String
+  positionId   String?
+  symbol       String
+  side         String   // buy, sell
+  quantity     Float
+  price        Float    // Preço de execução
+  fee          Float    @default(0)
+  feeCurrency  String   @default("USD")
+  realizedPnL  Float?   // Lucro/prejuízo realizado (para fechamento)
+  krakenTradeId String? @unique
+  executedAt   DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  position     Position? @relation(fields: [positionId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([symbol])
+  @@index([executedAt])
+  @@map("trades")
+}
+
+enum OrderStatus {
+  PENDING
+  OPEN
+  FILLED
+  CANCELLED
+  FAILED
+  PARTIAL
+}
+
+enum PositionStatus {
+  OPEN
+  CLOSED
+  LIQUIDATED
 }

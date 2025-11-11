@@ -285,6 +285,49 @@ export class KrakenRestClient {
     if (end) params.end = end;
     return this.privateRequest('Ledgers', params);
   }
+
+  /**
+   * Add order (place a trade)
+   */
+  async addOrder(params: {
+    pair: string;
+    type: 'buy' | 'sell';
+    ordertype: string;
+    volume: string;
+    price?: string;
+    price2?: string;
+    validate?: boolean;
+  }): Promise<any> {
+    return this.privateRequest('AddOrder', params);
+  }
+
+  /**
+   * Cancel order
+   */
+  async cancelOrder(params: { txid: string }): Promise<any> {
+    return this.privateRequest('CancelOrder', params);
+  }
+
+  /**
+   * Get open positions
+   */
+  async getOpenPositions(): Promise<any> {
+    return this.privateRequest('OpenPositions');
+  }
+
+  /**
+   * Query orders info
+   */
+  async queryOrders(txids: string[]): Promise<any> {
+    return this.privateRequest('QueryOrders', { txid: txids.join(',') });
+  }
+
+  /**
+   * Query trades info
+   */
+  async queryTrades(txids: string[]): Promise<any> {
+    return this.privateRequest('QueryTrades', { txid: txids.join(',') });
+  }
 }
 
 // Export singleton instance
