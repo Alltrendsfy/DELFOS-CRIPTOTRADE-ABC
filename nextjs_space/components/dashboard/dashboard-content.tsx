@@ -174,6 +174,47 @@ export function DashboardContent() {
           <BalanceCard />
         </motion.div>
 
+        {/* Asset Selection Link */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.25 }}
+          className="mb-8"
+        >
+          <Link href="/dashboard/selection">
+            <Card className="bg-gradient-to-r from-purple-600/20 to-blue-600/20 border-purple-500/30 hover:border-purple-500/50 transition-all cursor-pointer group">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center justify-between">
+                  <div className="flex items-center">
+                    <Target className="h-5 w-5 mr-2 text-purple-400" />
+                    Motor de Seleção de Ativos
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-purple-400 group-hover:translate-x-1 transition-transform" />
+                </CardTitle>
+                <CardDescription className="text-slate-300">
+                  Sistema quantitativo que identifica os 100 melhores ativos para day trading baseado em liquidez, volatilidade e momentum
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center space-x-4 text-sm">
+                  <div className="flex items-center text-purple-300">
+                    <Brain className="h-4 w-4 mr-1" />
+                    <span>Algoritmo IA</span>
+                  </div>
+                  <div className="flex items-center text-blue-300">
+                    <Target className="h-4 w-4 mr-1" />
+                    <span>10 Clusters</span>
+                  </div>
+                  <div className="flex items-center text-green-300">
+                    <TrendingUp className="h-4 w-4 mr-1" />
+                    <span>Score Multi-Fator</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+        </motion.div>
+
         {/* Market Overview */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

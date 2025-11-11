@@ -345,6 +345,193 @@ model NewsArticle {
   @@map("news_articles")
 }
 
+// === ASSET SELECTION ENGINE ===
+
+model AssetMetrics {
+  id          String   @id @default(cuid())
+  symbol      String   // BTC, ETH, etc.
+  pairSymbol  String   // BTCUSD, ETHUSD
+  
+  // Timestamp
+  timestamp   DateTime @default(now())
+  date        DateTime @db.Date
+  
+  // Volume & Liquidity
+  volume24h        Decimal @db.Decimal(20, 8)
+  volumeUsd        Decimal @db.Decimal(20, 8)
+  realVolumeRatio  Decimal? @db.Decimal(5, 4) // 0.70 = 70%
+  
+  // Spread & Depth
+  spreadMid        Decimal? @db.Decimal(8, 6) // 0.005 = 0.5%
+  depthTop10       Decimal? @db.Decimal(20, 8) // USD value of top 10 bids/asks
+  
+  // Volatility
+  atrDaily         Decimal? @db.Decimal(12, 8) // Average True Range (daily)
+  volatility7d     Decimal? @db.Decimal(8, 6)  // 7-day volatility
+  volatility30d    Decimal? @db.Decimal(8, 6)  // 30-day volatility
+  
+  // Momentum & Trend
+  momentum24h      Decimal? @db.Decimal(8, 6)  // % change 24h
+  momentum7d       Decimal? @db.Decimal(8, 6)  // % change 7d
+  trendStrength    Decimal? @db.Decimal(8, 6)  // EMA12 vs EMA36
+  
+  // Moving Averages
+  ema12            Decimal? @db.Decimal(20, 8)
+  ema36            Decimal? @db.Decimal(20, 8)
+  sma50            Decimal? @db.Decimal(20, 8)
+  sma200           Decimal? @db.Decimal(20, 8)
+  
+  // Price data
+  currentPrice     Decimal @db.Decimal(20, 8)
+  high24h          Decimal? @db.Decimal(20, 8)
+  low24h           Decimal? @db.Decimal(20, 8)
+  
+  // Data quality
+  historicalDays   Int?     // Days of historical data available
+  
+  // Computed flags
+  passesTradability Boolean @default(false)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@unique([symbol, date])
+  @@index([symbol, timestamp])
+  @@index([date])
+  @@index([passesTradability])
+  @@map("asset_metrics")
+}
+
+model AssetScore {
+  id          String   @id @default(cuid())
+  symbol      String   // BTC, ETH
+  pairSymbol  String   // BTCUSD, ETHUSD
+  
+  // Timestamp
+  timestamp   DateTime @default(now())
+  runId       String   // Identifier for each scoring run
+  
+  // Component scores (normalized 0-1)
+  volumeScore      Decimal @db.Decimal(8, 6)
+  volatilityScore  Decimal @db.Decimal(8, 6)
+  momentumScore    Decimal @db.Decimal(8, 6)
+  trendScore       Decimal @db.Decimal(8, 6)
+  riskPenalty      Decimal @db.Decimal(8, 6)
+  
+  // Final composite score
+  totalScore       Decimal @db.Decimal(10, 6)
+  
+  // Weights used (for auditability)
+  weights          Json    // {"volume": 0.25, "volatility": 0.20, ...}
+  
+  // Ranking
+  rank             Int?    // Position in ranking (1-100)
+  
+  // Cluster assignment
+  clusterId        Int?    // 0-9 (10 clusters)
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([symbol, timestamp])
+  @@index([runId])
+  @@index([rank])
+  @@index([clusterId])
+  @@map("asset_scores")
+}
+
+model AssetSelection {
+  id          String   @id @default(cuid())
+  campaignId  String?  // Optional: link to specific campaign
+  
+  runId       String   @unique // Identifier for each selection run
+  timestamp   DateTime @default(now())
+  
+  // Selection parameters
+  totalAssets      Int     // Total assets selected (target: 100)
+  clustersCount    Int     // Number of clusters (target: 10)
+  assetsPerCluster Int     // Assets per cluster (target: 10)
+  
+  // Selection criteria thresholds used
+  criteria         Json    // Store all filter thresholds
+  
+  // Assets selected (array of symbols)
+  selectedAssets   String[] // ["BTC", "ETH", "SOL", ...]
+  
+  // Status
+  status           SelectionStatus @default(ACTIVE)
+  
+  // Metrics summary
+  avgScore         Decimal? @db.Decimal(10, 6)
+  avgVolume        Decimal? @db.Decimal(20, 8)
+  avgVolatility    Decimal? @db.Decimal(8, 6)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  clusterMembers  ClusterMember[]
+  
+  @@index([campaignId])
+  @@index([timestamp])
+  @@index([status])
+  @@map("asset_selections")
+}
+
+model ClusterMember {
+  id          String   @id @default(cuid())
+  selectionId String
+  selection   AssetSelection @relation(fields: [selectionId], references: [id], onDelete: Cascade)
+  
+  clusterId   Int      // 0-9
+  symbol      String   // BTC, ETH
+  pairSymbol  String   // BTCUSD, ETHUSD
+  
+  score       Decimal  @db.Decimal(10, 6)
+  rank        Int      // Position within cluster (1-10)
+  
+  // Snapshot of key metrics at time of selection
+  volume24h   Decimal  @db.Decimal(20, 8)
+  volatility  Decimal? @db.Decimal(8, 6)
+  momentum24h Decimal? @db.Decimal(8, 6)
+  
+  createdAt   DateTime @default(now())
+  
+  @@unique([selectionId, clusterId, symbol])
+  @@index([selectionId])
+  @@index([clusterId])
+  @@index([symbol])
+  @@map("cluster_members")
+}
+
+model RebalanceLog {
+  id          String   @id @default(cuid())
+  campaignId  String?  // Optional: link to campaign
+  
+  timestamp   DateTime @default(now())
+  
+  // Selection runs being compared
+  previousRunId String?
+  newRunId      String
+  
+  // Changes summary
+  assetsAdded     String[] // New assets entering portfolio
+  assetsRemoved   String[] // Assets exiting portfolio
+  assetsRetained  String[] // Assets staying in portfolio
+  
+  // Metrics
+  turnoverRate    Decimal? @db.Decimal(5, 4) // % of portfolio changed
+  
+  // Reason for rebalance
+  reason          String   // "scheduled", "circuit_breaker", "manual"
+  
+  notes           String?  @db.Text
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([campaignId])
+  @@index([timestamp])
+  @@map("rebalance_logs")
+}
+
 // === ENUMS ===
 enum UserRole {
   USER
@@ -360,4 +547,10 @@ enum CampaignStatus {
   COMPLETED
   STOPPED
   ERROR
+}
+
+enum SelectionStatus {
+  ACTIVE
+  SUPERSEDED
+  ARCHIVED
 }
