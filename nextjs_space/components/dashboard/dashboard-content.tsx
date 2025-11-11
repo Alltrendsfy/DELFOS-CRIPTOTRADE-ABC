@@ -357,52 +357,6 @@ export function DashboardContent() {
           <MarketOverview />
         </motion.div>
 
-        {/* Next Steps */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-        >
-          <Card className="bg-slate-800 border-slate-700">
-            <CardHeader>
-              <CardTitle className="text-white flex items-center">
-                <Zap className="h-5 w-5 mr-2 text-yellow-400" />
-                Próximas Etapas do Desenvolvimento
-              </CardTitle>
-              <CardDescription className="text-slate-400">
-                Roadmap das próximas funcionalidades da plataforma DELFOS
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="flex items-center space-x-3 p-3 bg-green-500/20 rounded-lg border border-green-500/30">
-                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                  <span className="text-green-400 font-medium">✓ Fase 1 - Fundação e Autenticação (Completa)</span>
-                </div>
-                <div className="flex items-center space-x-3 p-3 bg-green-500/20 rounded-lg border border-green-500/30">
-                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                  <span className="text-green-400 font-medium">✓ Fase 2 - Integração Kraken API (Completa)</span>
-                </div>
-                <div className="flex items-center space-x-3 p-3 bg-green-500/20 rounded-lg border border-green-500/30">
-                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                  <span className="text-green-400 font-medium">✓ Fase 3 - Seleção de Ativos e IA (Completa)</span>
-                </div>
-                <div className="flex items-center space-x-3 p-3 bg-green-500/20 rounded-lg border border-green-500/30">
-                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                  <span className="text-green-400 font-medium">✓ Fase 4 - Execução Automatizada (Completa)</span>
-                </div>
-                <div className="flex items-center space-x-3 p-3 bg-green-500/20 rounded-lg border border-green-500/30">
-                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                  <span className="text-green-400 font-medium">✓ Fase 5 - Assistente de IA e Automação Inteligente (Completa)</span>
-                </div>
-                <div className="flex items-center space-x-3 p-3 bg-green-500/20 rounded-lg border border-green-500/30">
-                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                  <span className="text-green-400 font-medium">✓ Fase 6 - Reporting, Observability e Finalização (Completa)</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
       </div>
     </div>
   )
