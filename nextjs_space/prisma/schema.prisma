@@ -62,6 +62,7 @@ model User {
   sessions    Session[]
   preferences UserPreferences?
   campaigns   Campaign[]
+  balances    AccountBalance[]
 
   @@map("users")
 }
@@ -207,6 +208,141 @@ model ContactSubmission {
   updatedAt DateTime @updatedAt
 
   @@map("contact_submissions")
+}
+
+// === KRAKEN INTEGRATION - MARKET DATA ===
+
+model CryptoAsset {
+  id          String   @id @default(cuid())
+  symbol      String   @unique // BTC, ETH, etc.
+  name        String   // Bitcoin, Ethereum
+  krakenId    String   @unique // XXBT, XETH (formato Kraken)
+  decimals    Int      @default(8)
+  displayDecimals Int  @default(2)
+  tradable    Boolean  @default(true)
+  rank        Int?     // Ranking por volume/liquidez
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("crypto_assets")
+}
+
+model TradingPair {
+  id              String   @id @default(cuid())
+  symbol          String   @unique // BTCUSD, ETHUSD
+  krakenPairId    String   @unique // XXBTZUSD
+  baseAsset       String   // BTC
+  quoteAsset      String   // USD
+  minOrderSize    String   // Minimum order size
+  minOrderCost    String   // Minimum order cost
+  pricePrecision  Int
+  lotDecimals     Int
+  costDecimals    Int
+  active          Boolean  @default(true)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  tickers         TickerData[]
+  priceSnapshots  PriceSnapshot[]
+  
+  @@map("trading_pairs")
+}
+
+model TickerData {
+  id          String   @id @default(cuid())
+  pairId      String
+  pair        TradingPair @relation(fields: [pairId], references: [id], onDelete: Cascade)
+  
+  // Current prices
+  askPrice    String   // Best ask price
+  bidPrice    String   // Best bid price
+  lastPrice   String   // Last trade price
+  
+  // 24h statistics
+  volume24h   String   // 24h volume
+  vwap24h     String   // Volume weighted average price
+  low24h      String   // 24h low
+  high24h     String   // 24h high
+  open24h     String?  // Opening price
+  
+  // Calculated metrics
+  change24h   Float?   // Percentage change
+  spread      Float?   // Bid-ask spread percentage
+  
+  // Trade statistics
+  tradesCount Int?     // Number of trades in 24h
+  
+  timestamp   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@unique([pairId])
+  @@index([pairId])
+  @@index([timestamp])
+  @@map("ticker_data")
+}
+
+model PriceSnapshot {
+  id          String   @id @default(cuid())
+  pairId      String
+  pair        TradingPair @relation(fields: [pairId], references: [id], onDelete: Cascade)
+  
+  date        DateTime @db.Date
+  
+  // OHLC data
+  open        String
+  high        String
+  low         String
+  close       String
+  volume      String
+  vwap        String?  // Volume Weighted Average Price
+  trades      Int?     // Number of trades
+  
+  createdAt   DateTime @default(now())
+  
+  @@unique([pairId, date])
+  @@index([pairId, date])
+  @@index([date])
+  @@map("price_snapshots")
+}
+
+model AccountBalance {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  asset       String   // BTC, USD, etc.
+  balance     String   // Total balance
+  available   String?  // Available for trading
+  
+  timestamp   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@unique([userId, asset])
+  @@index([userId, asset])
+  @@index([timestamp])
+  @@map("account_balances")
+}
+
+// === NEWS & CONTENT ===
+
+model NewsArticle {
+  id          String   @id @default(cuid())
+  title       String
+  description String?  @db.Text
+  content     String?  @db.Text
+  url         String   @unique
+  imageUrl    String?
+  source      String   // CoinDesk, CryptoNews, etc.
+  publishedAt DateTime
+  categories  String[] // ["Bitcoin", "Ethereum", "DeFi"]
+  
+  createdAt   DateTime @default(now())
+  
+  @@index([publishedAt])
+  @@index([source])
+  @@map("news_articles")
 }
 
 // === ENUMS ===

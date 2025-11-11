@@ -21,9 +21,12 @@ import {
   DollarSign,
   Target,
   AlertTriangle,
-  Brain
+  Brain,
+  ArrowRight
 } from "lucide-react"
 import Link from "next/link"
+import { MarketOverview } from "@/components/market/market-overview"
+import { BalanceCard } from "@/components/account/balance-card"
 
 export function DashboardContent() {
   const { data: session, status } = useSession() || {}
@@ -109,9 +112,9 @@ export function DashboardContent() {
                 <p className="text-slate-300 mb-4">
                   Sua plataforma de trading inteligente está pronta. Em breve você poderá operar até 100 criptomoedas simultaneamente com nossa IA avançada.
                 </p>
-                <div className="flex items-center space-x-2 text-yellow-400">
+                <div className="flex items-center space-x-2 text-green-400">
                   <Brain className="h-5 w-5" />
-                  <span className="text-sm">Fase 1 - Fundação Completa</span>
+                  <span className="text-sm">Fase 2 - Integração com Kraken Completa</span>
                 </div>
               </div>
               <div className="text-blue-400">
@@ -161,31 +164,33 @@ export function DashboardContent() {
           </Card>
         </motion.div>
 
-        {/* Portfolio Metrics */}
+        {/* Account Balance */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
           className="mb-8"
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {portfolioMetrics.map((metric, index) => (
-              <Card key={index} className="bg-slate-800 border-slate-700 hover:bg-slate-800/80 transition-colors">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium text-slate-300">
-                    {metric.title}
-                  </CardTitle>
-                  {metric.icon}
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-white">{metric.value}</div>
-                  <p className="text-xs text-slate-400">
-                    {metric.change}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
+          <BalanceCard />
+        </motion.div>
+
+        {/* Market Overview */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.3 }}
+          className="mb-8"
+        >
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-xl font-semibold text-white">Market Overview</h3>
+            <Link href="/dashboard/market">
+              <Button variant="ghost" size="sm" className="text-blue-400 hover:text-blue-300">
+                View All Markets
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
           </div>
+          <MarketOverview />
         </motion.div>
 
         {/* Next Steps */}
@@ -210,21 +215,25 @@ export function DashboardContent() {
                   <div className="w-2 h-2 bg-green-400 rounded-full"></div>
                   <span className="text-green-400 font-medium">✓ Fase 1 - Fundação e Autenticação (Completa)</span>
                 </div>
+                <div className="flex items-center space-x-3 p-3 bg-green-500/20 rounded-lg border border-green-500/30">
+                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                  <span className="text-green-400 font-medium">✓ Fase 2 - Integração Kraken API (Completa)</span>
+                </div>
                 <div className="flex items-center space-x-3 p-3 bg-blue-500/20 rounded-lg border border-blue-500/30">
                   <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
-                  <span className="text-blue-400 font-medium">🔄 Fase 2 - Seleção de Ativos e IA</span>
+                  <span className="text-blue-400 font-medium">🔄 Fase 3 - Seleção de Ativos e IA</span>
                 </div>
                 <div className="flex items-center space-x-3 p-3 bg-slate-700/50 rounded-lg border border-slate-600">
                   <div className="w-2 h-2 bg-slate-400 rounded-full"></div>
-                  <span className="text-slate-400">⏳ Fase 3 - Execução Automatizada</span>
+                  <span className="text-slate-400">⏳ Fase 4 - Execução Automatizada</span>
                 </div>
                 <div className="flex items-center space-x-3 p-3 bg-slate-700/50 rounded-lg border border-slate-600">
                   <div className="w-2 h-2 bg-slate-400 rounded-full"></div>
-                  <span className="text-slate-400">⏳ Fase 4 - Gestão Avançada de Risco</span>
+                  <span className="text-slate-400">⏳ Fase 5 - Gestão Avançada de Risco</span>
                 </div>
                 <div className="flex items-center space-x-3 p-3 bg-slate-700/50 rounded-lg border border-slate-600">
                   <div className="w-2 h-2 bg-slate-400 rounded-full"></div>
-                  <span className="text-slate-400">⏳ Fase 5 - Integrações e Relatórios</span>
+                  <span className="text-slate-400">⏳ Fase 6 - Integrações e Relatórios</span>
                 </div>
               </div>
             </CardContent>
