@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
 
     // Calculate current P&L for each position
     const positionsWithPnL = await Promise.all(
-      positions.map(async (position) => {
+      positions.map(async (position: any) => {
         // Get current price from latest ticker
         const ticker = await prisma.tickerData.findFirst({
           where: {

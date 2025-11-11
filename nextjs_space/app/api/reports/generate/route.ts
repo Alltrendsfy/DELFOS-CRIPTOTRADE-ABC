@@ -163,7 +163,7 @@ export async function GET(request: NextRequest) {
     });
 
     // Convert Decimals to numbers
-    const serializedReports = reports.map(report => ({
+    const serializedReports = reports.map((report: any) => ({
       ...report,
       initialBalance: report.initialBalance.toNumber(),
       finalBalance: report.finalBalance.toNumber(),

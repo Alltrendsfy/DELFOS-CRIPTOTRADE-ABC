@@ -35,9 +35,9 @@ export async function GET(request: NextRequest) {
 
     // Calculate statistics
     const totalTrades = trades.length;
-    const totalVolume = trades.reduce((sum, t) => sum + (t.quantity * t.price), 0);
-    const totalFees = trades.reduce((sum, t) => sum + t.fee, 0);
-    const realizedPnL = trades.reduce((sum, t) => sum + (t.realizedPnL || 0), 0);
+    const totalVolume = trades.reduce((sum: number, t: any) => sum + (t.quantity * t.price), 0);
+    const totalFees = trades.reduce((sum: number, t: any) => sum + t.fee, 0);
+    const realizedPnL = trades.reduce((sum: number, t: any) => sum + (t.realizedPnL || 0), 0);
 
     return NextResponse.json({
       success: true,

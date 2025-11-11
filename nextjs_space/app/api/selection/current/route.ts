@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
 
     // Group by clusters
     const clusterMap = new Map<number, any[]>();
-    selection.clusterMembers.forEach((member) => {
+    selection.clusterMembers.forEach((member: any) => {
       if (!clusterMap.has(member.clusterId)) {
         clusterMap.set(member.clusterId, []);
       }

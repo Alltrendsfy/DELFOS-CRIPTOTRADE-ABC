@@ -27,7 +27,7 @@ export async function GET(request: Request) {
         select: { krakenPairId: true },
         take: limit,
       });
-      pairs = activePairs.map((p) => p.krakenPairId);
+      pairs = activePairs.map((p: any) => p.krakenPairId);
     } else if (pairsParam) {
       // Get specific pairs
       const symbols = pairsParam.split(',').map((s) => s.trim());
@@ -37,7 +37,7 @@ export async function GET(request: Request) {
         },
         select: { krakenPairId: true },
       });
-      pairs = dbPairs.map((p) => p.krakenPairId);
+      pairs = dbPairs.map((p: any) => p.krakenPairId);
     } else {
       // Default: get top pairs by volume (USD and EUR pairs)
       const defaultPairs = await prisma.tradingPair.findMany({
@@ -51,7 +51,7 @@ export async function GET(request: Request) {
         select: { krakenPairId: true },
         take: limit || 50,
       });
-      pairs = defaultPairs.map((p) => p.krakenPairId);
+      pairs = defaultPairs.map((p: any) => p.krakenPairId);
     }
 
     if (pairs.length === 0) {

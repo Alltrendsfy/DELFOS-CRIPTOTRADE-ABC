@@ -30,8 +30,8 @@ export async function GET(request: Request) {
 
     // Calculate scores based on volume and spread (liquidity indicator)
     const scored = pairs
-      .filter((pair) => pair.tickers.length > 0)
-      .map((pair) => {
+      .filter((pair: any) => pair.tickers.length > 0)
+      .map((pair: any) => {
         const ticker = pair.tickers[0];
         const volume = parseFloat(ticker.volume24h);
         const spread = ticker.spread || 1; // Default 1% if no spread
@@ -53,11 +53,11 @@ export async function GET(request: Request) {
           krakenPairId: pair.krakenPairId,
         };
       })
-      .sort((a, b) => b.score - a.score)
+      .sort((a: any, b: any) => b.score - a.score)
       .slice(0, limit);
 
     // Assign ranks
-    const ranked = scored.map((item, index) => ({
+    const ranked = scored.map((item: any, index: number) => ({
       ...item,
       rank: index + 1,
     }));

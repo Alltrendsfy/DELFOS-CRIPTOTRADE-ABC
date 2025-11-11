@@ -58,7 +58,7 @@ export async function getMarketContext(userId?: string): Promise<MarketContext> 
 
   const context: MarketContext = {
     timestamp: new Date(),
-    topAssets: topAssets.map((asset) => ({
+    topAssets: topAssets.map((asset: any) => ({
       symbol: asset.symbol,
       price: asset.currentPrice.toString(),
       change24h: asset.momentum24h ? parseFloat(asset.momentum24h.toString()) : 0,
@@ -80,7 +80,7 @@ export async function getMarketContext(userId?: string): Promise<MarketContext> 
       take: 10,
     })
 
-    context.userPositions = positions.map((pos) => ({
+    context.userPositions = positions.map((pos: any) => ({
       symbol: pos.symbol,
       side: pos.side,
       entryPrice: pos.entryPrice,
