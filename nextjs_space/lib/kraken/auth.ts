@@ -2,11 +2,22 @@
 import crypto from 'crypto';
 
 /**
+ * Counter to ensure nonce is always increasing
+ */
+let nonceCounter = 0;
+
+/**
  * Generate nonce for Kraken API requests
- * Must be an always-increasing value
+ * Must be an always-increasing value in microseconds
  */
 export function generateNonce(): string {
-  return Date.now().toString() + Math.floor(Math.random() * 1000).toString();
+  // Use microseconds (Date.now() * 1000) + counter for uniqueness
+  const microseconds = Date.now() * 1000;
+  
+  // Add counter to ensure uniqueness and always-increasing value
+  nonceCounter = (nonceCounter + 1) % 1000;
+  
+  return (microseconds + nonceCounter).toString();
 }
 
 /**

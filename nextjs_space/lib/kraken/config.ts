@@ -23,15 +23,17 @@ export function loadKrakenCredentials(): KrakenConfig {
     const secretsContent = fs.readFileSync(secretsPath, 'utf-8');
     const secrets = JSON.parse(secretsContent);
 
-    if (!secrets.Kraken || !secrets.Kraken.secrets) {
+    // Note: The service name is lowercase 'kraken' in the secrets file
+    if (!secrets.kraken || !secrets.kraken.secrets) {
       throw new Error('Kraken credentials not found in secrets file');
     }
 
-    const apiKey = secrets.Kraken.secrets.API_KEY?.value;
-    const apiSecret = secrets.Kraken.secrets.API_SECRET?.value;
+    // Note: The keys are lowercase with underscores in the secrets file
+    const apiKey = secrets.kraken.secrets.api_key?.value;
+    const apiSecret = secrets.kraken.secrets.api_secret?.value;
 
     if (!apiKey || !apiSecret) {
-      throw new Error('Kraken API_KEY or API_SECRET not found in secrets file');
+      throw new Error('Kraken api_key or api_secret not found in secrets file');
     }
 
     return {
