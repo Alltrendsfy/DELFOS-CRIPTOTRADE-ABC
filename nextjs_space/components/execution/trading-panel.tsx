@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
 import { toast } from 'sonner';
 import { TrendingUp, TrendingDown, Zap, Shield } from 'lucide-react';
 
@@ -154,20 +154,29 @@ export function TradingPanel({ defaultPair = 'BTCUSD' }: TradingPanelProps) {
         <CardDescription>Place market or OCO orders</CardDescription>
       </CardHeader>
       <CardContent>
-        <Tabs value={orderType} onValueChange={(v) => setOrderType(v as any)}>
-          <TabsList className="grid w-full grid-cols-2" role="tablist">
-            <TabsTrigger value="simple" role="tab" aria-label="Switch to simple order mode">
-              <Zap className="w-4 h-4 mr-2" />
-              Simple Mode
-            </TabsTrigger>
-            <TabsTrigger value="oco" role="tab" aria-label="Switch to OCO order mode">
-              <Shield className="w-4 h-4 mr-2" />
-              OCO Mode
-            </TabsTrigger>
-          </TabsList>
+        {/* Order Type Selection */}
+        <div className="flex items-center gap-2 mb-6 border-b pb-2">
+          <Button
+            variant={orderType === 'simple' ? 'default' : 'ghost'}
+            className="flex items-center gap-2"
+            onClick={() => setOrderType('simple')}
+          >
+            <Zap className="w-4 h-4" />
+            Simple Mode
+          </Button>
+          <Button
+            variant={orderType === 'oco' ? 'default' : 'ghost'}
+            className="flex items-center gap-2"
+            onClick={() => setOrderType('oco')}
+          >
+            <Shield className="w-4 h-4" />
+            OCO Mode
+          </Button>
+        </div>
 
-          {/* Simple Order */}
-          <TabsContent value="simple" className="space-y-4">
+        {/* Simple Order */}
+        {orderType === 'simple' && (
+          <div className="space-y-4">
             <div className="mb-2">
               <Button
                 type="button"
@@ -261,10 +270,12 @@ export function TradingPanel({ defaultPair = 'BTCUSD' }: TradingPanelProps) {
                 {loading ? 'Processing...' : 'Sell'}
               </Button>
             </div>
-          </TabsContent>
+          </div>
+        )}
 
-          {/* OCO Order */}
-          <TabsContent value="oco" className="space-y-4">
+        {/* OCO Order */}
+        {orderType === 'oco' && (
+          <div className="space-y-4">
             <div className="mb-2">
               <Button
                 type="button"
@@ -375,8 +386,8 @@ export function TradingPanel({ defaultPair = 'BTCUSD' }: TradingPanelProps) {
                 <li>Take profit: Automatic +6% target</li>
               </ul>
             </div>
-          </TabsContent>
-        </Tabs>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

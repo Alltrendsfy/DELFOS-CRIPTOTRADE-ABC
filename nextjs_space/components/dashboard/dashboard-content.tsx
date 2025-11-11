@@ -113,8 +113,8 @@ export function DashboardContent() {
                   Sua plataforma de trading inteligente está pronta. Em breve você poderá operar até 100 criptomoedas simultaneamente com nossa IA avançada.
                 </p>
                 <div className="flex items-center space-x-2 text-green-400">
-                  <Brain className="h-5 w-5" />
-                  <span className="text-sm">Fase 5 - Assistente de IA e Automação Inteligente Completa</span>
+                  <BarChart3 className="h-5 w-5" />
+                  <span className="text-sm">Fase 6 - Reporting, Observability e Finalização Completa</span>
                 </div>
               </div>
               <div className="text-blue-400">
@@ -297,6 +297,47 @@ export function DashboardContent() {
           </Link>
         </motion.div>
 
+        {/* Reports & Performance Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+          className="mb-8"
+        >
+          <Link href="/dashboard/reports">
+            <Card className="bg-gradient-to-r from-orange-600/20 to-red-600/20 border-orange-500/30 hover:border-orange-500/50 transition-all cursor-pointer group">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center justify-between">
+                  <div className="flex items-center">
+                    <BarChart3 className="h-5 w-5 mr-2 text-orange-400" />
+                    Relatórios & Performance
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-orange-400 group-hover:translate-x-1 transition-transform" />
+                </CardTitle>
+                <CardDescription className="text-slate-300">
+                  Métricas detalhadas, relatórios automáticos diários/semanais/mensais e envio via WhatsApp
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center space-x-4 text-sm">
+                  <div className="flex items-center text-orange-300">
+                    <BarChart3 className="h-4 w-4 mr-1" />
+                    <span>Dashboards</span>
+                  </div>
+                  <div className="flex items-center text-red-300">
+                    <Activity className="h-4 w-4 mr-1" />
+                    <span>Métricas Tempo Real</span>
+                  </div>
+                  <div className="flex items-center text-yellow-300">
+                    <TrendingUp className="h-4 w-4 mr-1" />
+                    <span>WhatsApp Integration</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+        </motion.div>
+
         {/* Market Overview */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -354,9 +395,9 @@ export function DashboardContent() {
                   <div className="w-2 h-2 bg-green-400 rounded-full"></div>
                   <span className="text-green-400 font-medium">✓ Fase 5 - Assistente de IA e Automação Inteligente (Completa)</span>
                 </div>
-                <div className="flex items-center space-x-3 p-3 bg-slate-700/50 rounded-lg border border-slate-600">
-                  <div className="w-2 h-2 bg-slate-400 rounded-full"></div>
-                  <span className="text-slate-400">⏳ Fase 6 - Integrações e Relatórios</span>
+                <div className="flex items-center space-x-3 p-3 bg-green-500/20 rounded-lg border border-green-500/30">
+                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                  <span className="text-green-400 font-medium">✓ Fase 6 - Reporting, Observability e Finalização (Completa)</span>
                 </div>
               </div>
             </CardContent>

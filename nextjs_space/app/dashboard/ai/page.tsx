@@ -6,9 +6,11 @@
  * Página principal do assistente de IA DELFOS
  */
 
+import { useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { redirect } from 'next/navigation'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { AIChat } from '@/components/ai/ai-chat'
 import { MarketInsights } from '@/components/ai/market-insights'
 import { RecommendationsPanel } from '@/components/ai/recommendations-panel'
@@ -16,6 +18,7 @@ import { MessageSquare, Brain, Target, Loader2 } from 'lucide-react'
 
 export default function AIAssistantPage() {
   const { data: session, status } = useSession() || {}
+  const [activeTab, setActiveTab] = useState<'chat' | 'insights' | 'recommendations'>('chat')
 
   if (status === 'loading') {
     return (
@@ -39,34 +42,40 @@ export default function AIAssistantPage() {
         </p>
       </div>
 
-      <Tabs defaultValue="chat" className="space-y-6">
-        <TabsList className="grid w-full max-w-md grid-cols-3">
-          <TabsTrigger value="chat" className="flex items-center gap-2">
-            <MessageSquare className="h-4 w-4" />
-            Chat
-          </TabsTrigger>
-          <TabsTrigger value="insights" className="flex items-center gap-2">
-            <Brain className="h-4 w-4" />
-            Insights
-          </TabsTrigger>
-          <TabsTrigger value="recommendations" className="flex items-center gap-2">
-            <Target className="h-4 w-4" />
-            Recomendações
-          </TabsTrigger>
-        </TabsList>
+      {/* Tab Navigation */}
+      <div className="flex items-center gap-2 mb-6 border-b">
+        <Button
+          variant={activeTab === 'chat' ? 'default' : 'ghost'}
+          className="flex items-center gap-2"
+          onClick={() => setActiveTab('chat')}
+        >
+          <MessageSquare className="h-4 w-4" />
+          Chat
+        </Button>
+        <Button
+          variant={activeTab === 'insights' ? 'default' : 'ghost'}
+          className="flex items-center gap-2"
+          onClick={() => setActiveTab('insights')}
+        >
+          <Brain className="h-4 w-4" />
+          Insights
+        </Button>
+        <Button
+          variant={activeTab === 'recommendations' ? 'default' : 'ghost'}
+          className="flex items-center gap-2"
+          onClick={() => setActiveTab('recommendations')}
+        >
+          <Target className="h-4 w-4" />
+          Recomendações
+        </Button>
+      </div>
 
-        <TabsContent value="chat">
-          <AIChat />
-        </TabsContent>
-
-        <TabsContent value="insights">
-          <MarketInsights />
-        </TabsContent>
-
-        <TabsContent value="recommendations">
-          <RecommendationsPanel />
-        </TabsContent>
-      </Tabs>
+      {/* Tab Content */}
+      <div>
+        {activeTab === 'chat' && <AIChat />}
+        {activeTab === 'insights' && <MarketInsights />}
+        {activeTab === 'recommendations' && <RecommendationsPanel />}
+      </div>
     </div>
   )
 }

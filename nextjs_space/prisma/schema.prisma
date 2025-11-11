@@ -843,3 +843,284 @@ model AIAlert {
   @@index([createdAt])
   @@map("ai_alerts")
 }
+
+// ============================================
+// FASE 6: REPORTING, OBSERVABILITY & FINALIZATION
+// ============================================
+
+model PerformanceReport {
+  id          String   @id @default(cuid())
+  userId      String
+  
+  // Report metadata
+  type        String   // "daily", "weekly", "monthly", "custom"
+  period      String   // Human-readable period (e.g., "2024-01-15 to 2024-01-22")
+  startDate   DateTime @db.Date
+  endDate     DateTime @db.Date
+  
+  // Financial metrics
+  initialBalance    Decimal  @db.Decimal(20, 8)
+  finalBalance      Decimal  @db.Decimal(20, 8)
+  netPnL            Decimal  @db.Decimal(20, 8)
+  netPnLPercent     Decimal  @db.Decimal(8, 4)
+  
+  totalProfit       Decimal  @db.Decimal(20, 8)
+  totalLoss         Decimal  @db.Decimal(20, 8)
+  profitFactor      Decimal? @db.Decimal(8, 4)
+  
+  // Trading metrics
+  totalTrades       Int      @default(0)
+  winningTrades     Int      @default(0)
+  losingTrades      Int      @default(0)
+  winRate           Decimal? @db.Decimal(5, 4)
+  
+  avgWin            Decimal? @db.Decimal(20, 8)
+  avgLoss           Decimal? @db.Decimal(20, 8)
+  largestWin        Decimal? @db.Decimal(20, 8)
+  largestLoss       Decimal? @db.Decimal(20, 8)
+  
+  avgTradeSize      Decimal? @db.Decimal(20, 8)
+  avgHoldingTime    Float?   // hours
+  
+  // Risk metrics
+  maxDrawdown       Decimal? @db.Decimal(8, 6)
+  sharpeRatio       Decimal? @db.Decimal(8, 4)
+  volatility        Decimal? @db.Decimal(8, 6)
+  
+  // Cost metrics
+  totalFees         Decimal  @default(0) @db.Decimal(20, 8)
+  totalSlippage     Decimal  @default(0) @db.Decimal(20, 8)
+  
+  // Asset breakdown
+  assetPerformance  Json?    // Performance by asset
+  clusterPerformance Json?   // Performance by cluster
+  
+  // AI metrics
+  aiRecommendations Int      @default(0)
+  aiAccepted        Int      @default(0)
+  aiSuccessRate     Decimal? @db.Decimal(5, 4)
+  
+  // Report content
+  summary           String   @db.Text
+  insights          String[] // Key insights
+  recommendations   String[] // Recommendations for next period
+  
+  // Delivery status
+  deliveryStatus    String   @default("pending") // pending, sent, failed
+  deliveredVia      String[] // ["email", "whatsapp", "app"]
+  deliveredAt       DateTime?
+  
+  // Metadata
+  generatedBy       String   @default("system") // system, manual
+  reportVersion     String   @default("1.0")
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  @@index([userId, type, startDate])
+  @@index([startDate, endDate])
+  @@index([deliveryStatus])
+  @@map("performance_reports")
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  userId      String
+  
+  // Notification content
+  type        String   // "alert", "report", "recommendation", "system", "marketing"
+  category    String   // "trading", "risk", "performance", "account", "news"
+  priority    String   @default("normal") // low, normal, high, urgent
+  
+  title       String
+  message     String   @db.Text
+  
+  // Action & deeplink
+  actionUrl   String?  // URL to navigate to when clicked
+  actionLabel String?  // Button text (e.g., "Ver Posição", "Abrir Relatório")
+  
+  // Related entities
+  relatedId   String?  // ID of related entity (position, report, etc)
+  relatedType String?  // Type of related entity
+  
+  // Delivery channels
+  channels    String[] // ["app", "email", "whatsapp", "push"]
+  
+  // Status per channel
+  appStatus       String   @default("pending") // pending, delivered, read, clicked
+  emailStatus     String?  // pending, sent, failed, opened, clicked
+  whatsappStatus  String?  // pending, sent, failed, read
+  pushStatus      String?  // pending, sent, failed
+  
+  // Timestamps per channel
+  appDeliveredAt      DateTime?
+  appReadAt           DateTime?
+  emailSentAt         DateTime?
+  whatsappSentAt      DateTime?
+  pushSentAt          DateTime?
+  
+  // Metadata
+  metadata    Json?    // Additional data
+  expiresAt   DateTime? // When notification becomes stale
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([userId, appStatus])
+  @@index([type, category])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model WhatsAppMessage {
+  id          String   @id @default(cuid())
+  userId      String
+  
+  // Message details
+  direction   String   // "outbound", "inbound"
+  messageType String   // "text", "image", "document", "template"
+  
+  // Content
+  content     String   @db.Text
+  mediaUrl    String?
+  caption     String?
+  
+  // Template (for automated messages)
+  templateName String?
+  templateParams Json?
+  
+  // Recipient/Sender
+  toPhone     String?  // Recipient phone (for outbound)
+  fromPhone   String?  // Sender phone (for inbound)
+  
+  // Status tracking
+  status      String   @default("pending") // pending, sent, delivered, read, failed
+  errorCode   String?
+  errorMessage String?
+  
+  // External IDs
+  whatsappId  String?  @unique // WhatsApp message ID
+  
+  // Timestamps
+  sentAt      DateTime?
+  deliveredAt DateTime?
+  readAt      DateTime?
+  
+  // Related entities
+  reportId    String?  // Link to performance report
+  alertId     String?  // Link to AI alert
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([userId, status])
+  @@index([direction])
+  @@index([createdAt])
+  @@map("whatsapp_messages")
+}
+
+model SystemLog {
+  id          String   @id @default(cuid())
+  
+  // Log classification
+  level       String   // "debug", "info", "warning", "error", "critical"
+  category    String   // "api", "trading", "risk", "ai", "integration", "security"
+  
+  // Log content
+  message     String   @db.Text
+  details     Json?    // Structured log data
+  
+  // Context
+  userId      String?  // User context if applicable
+  requestId   String?  // Request tracking
+  endpoint    String?  // API endpoint
+  
+  // Error tracking
+  errorCode   String?
+  stackTrace  String?  @db.Text
+  
+  // Performance metrics
+  duration    Int?     // ms
+  memory      Int?     // MB
+  
+  // Metadata
+  environment String   @default("production") // development, staging, production
+  serverInstance String? // Which server instance
+  
+  createdAt   DateTime @default(now())
+  
+  @@index([level, category])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([requestId])
+  @@map("system_logs")
+}
+
+model PaymentIntent {
+  id          String   @id @default(cuid())
+  userId      String
+  
+  // Payment details
+  provider    String   // "stripe", "abacatepay"
+  amount      Decimal  @db.Decimal(20, 2)
+  currency    String   @default("USD")
+  
+  // Plan/product
+  planType    String   // "basic", "pro", "enterprise"
+  billingCycle String  // "monthly", "annual"
+  
+  // External IDs
+  stripeId    String?  @unique
+  abacateId   String?  @unique
+  
+  // Status
+  status      String   @default("pending") // pending, processing, succeeded, failed, cancelled
+  
+  // Metadata
+  metadata    Json?
+  errorMessage String?
+  
+  // Timestamps
+  paidAt      DateTime?
+  expiresAt   DateTime?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([userId, status])
+  @@index([provider])
+  @@map("payment_intents")
+}
+
+model Subscription {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  
+  // Subscription details
+  plan        String   // "free", "basic", "pro", "enterprise"
+  status      String   // "active", "cancelled", "expired", "trial"
+  
+  // Billing
+  provider    String?  // "stripe", "abacatepay"
+  externalId  String?  @unique // Subscription ID from provider
+  
+  // Dates
+  startDate   DateTime
+  endDate     DateTime?
+  trialEndDate DateTime?
+  
+  // Features
+  features    Json     // Enabled features for this subscription
+  limits      Json     // Usage limits
+  
+  // Auto-renewal
+  autoRenew   Boolean  @default(true)
+  cancelledAt DateTime?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([userId, status])
+  @@index([plan])
+  @@map("subscriptions")
+}
