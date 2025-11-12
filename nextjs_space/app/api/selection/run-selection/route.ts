@@ -105,21 +105,28 @@ export async function POST(request: NextRequest) {
 
     // ETAPA 6: Salvar membros dos clusters
     const clusterMembers = [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    // Buscar todas as métricas de uma vez para evitar múltiplas queries
+    const allSymbols = selectedScores.map((s: any) => s.symbol);
+    const allMetrics = await prisma.assetMetrics.findMany({
+      where: {
+        symbol: { in: allSymbols },
+        date: today,
+      },
+    });
+    
+    // Criar mapa de métricas por símbolo para acesso rápido
+    const metricsMap = new Map(allMetrics.map(m => [m.symbol, m]));
+    
+    // Manter conexão ativa
+    await prisma.$queryRaw`SELECT 1`;
     
     for (const [clusterId, assets] of clusters.entries()) {
       for (let i = 0; i < assets.length; i++) {
         const asset = assets[i];
-        
-        // Buscar métricas do ativo para snapshot
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        
-        const metrics = await prisma.assetMetrics.findFirst({
-          where: {
-            symbol: asset.symbol,
-            date: today,
-          },
-        });
+        const metrics = metricsMap.get(asset.symbol);
 
         clusterMembers.push({
           selectionId: selection.id,
@@ -148,18 +155,27 @@ export async function POST(request: NextRequest) {
       data: { status: 'SUPERSEDED' },
     });
 
-    // ETAPA 8: Atualizar ranks nos scores
-    await Promise.all(
-      selectedScores.map((score: any, index: number) =>
-        prisma.assetScore.update({
-          where: { id: score.id },
-          data: { 
-            rank: index + 1,
-            clusterId: Math.floor(index / assetsPerCluster),
-          },
-        })
-      )
-    );
+    // ETAPA 8: Atualizar ranks nos scores em lotes
+    const BATCH_SIZE = 25;
+    for (let i = 0; i < selectedScores.length; i += BATCH_SIZE) {
+      const batch = selectedScores.slice(i, i + BATCH_SIZE);
+      console.log(`[Asset Selection] Atualizando ranks: lote ${Math.floor(i / BATCH_SIZE) + 1}/${Math.ceil(selectedScores.length / BATCH_SIZE)}...`);
+      
+      // Manter conexão ativa
+      await prisma.$queryRaw`SELECT 1`;
+      
+      await Promise.all(
+        batch.map((score: any, batchIndex: number) =>
+          prisma.assetScore.update({
+            where: { id: score.id },
+            data: { 
+              rank: i + batchIndex + 1,
+              clusterId: Math.floor((i + batchIndex) / assetsPerCluster),
+            },
+          })
+        )
+      );
+    }
 
     console.log(`[Asset Selection] Seleção concluída: ${selection.totalAssets} ativos em ${params.clustersCount} clusters`);
 

@@ -64,26 +64,39 @@ export async function POST(request: NextRequest) {
     // Gerar ID único para esta execução
     const runId = `run_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
-    // Salvar scores no banco de dados
-    const savedScores = await Promise.all(
-      scoredAssets.map((score, index) =>
-        prisma.assetScore.create({
-          data: {
-            symbol: score.symbol,
-            pairSymbol: score.pairSymbol,
-            runId,
-            volumeScore: score.volumeScore,
-            volatilityScore: score.volatilityScore,
-            momentumScore: score.momentumScore,
-            trendScore: score.trendScore,
-            riskPenalty: score.riskPenalty,
-            totalScore: score.totalScore,
-            weights: score.weights as any,
-            rank: index + 1,
-          },
-        })
-      )
-    );
+    // Salvar scores no banco de dados em lotes
+    const BATCH_SIZE = 20;
+    const savedScores = [];
+    
+    for (let i = 0; i < scoredAssets.length; i += BATCH_SIZE) {
+      const batch = scoredAssets.slice(i, i + BATCH_SIZE);
+      console.log(`[Asset Scorer] Salvando lote ${Math.floor(i / BATCH_SIZE) + 1}/${Math.ceil(scoredAssets.length / BATCH_SIZE)}...`);
+      
+      // Manter conexão ativa com ping
+      await prisma.$queryRaw`SELECT 1`;
+      
+      const batchResults = await Promise.all(
+        batch.map((score, batchIndex) =>
+          prisma.assetScore.create({
+            data: {
+              symbol: score.symbol,
+              pairSymbol: score.pairSymbol,
+              runId,
+              volumeScore: score.volumeScore,
+              volatilityScore: score.volatilityScore,
+              momentumScore: score.momentumScore,
+              trendScore: score.trendScore,
+              riskPenalty: score.riskPenalty,
+              totalScore: score.totalScore,
+              weights: score.weights as any,
+              rank: i + batchIndex + 1,
+            },
+          })
+        )
+      );
+      
+      savedScores.push(...batchResults);
+    }
 
     console.log(`[Asset Scorer] Scores salvos. Top 10:`);
     scoredAssets.slice(0, 10).forEach((s, i) => {
