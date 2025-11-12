@@ -23,16 +23,16 @@ export function TradingPanel({ defaultPair = 'BTCUSD' }: TradingPanelProps) {
   const [simplePair, setSimplePair] = useState(defaultPair);
   const [simpleSide, setSimpleSide] = useState<'buy' | 'sell'>('buy');
   const [simpleType, setSimpleType] = useState('market');
-  const [simpleVolume, setSimpleVolume] = useState('');
+  const [simpleVolume, setSimpleVolume] = useState('0.001');
   const [simplePrice, setSimplePrice] = useState('');
 
-  // OCO order state
+  // OCO order state - Initialize with example values
   const [ocoPair, setOcoPair] = useState(defaultPair);
   const [ocoSide, setOcoSide] = useState<'buy' | 'sell'>('buy');
-  const [ocoVolume, setOcoVolume] = useState('');
-  const [ocoEntryPrice, setOcoEntryPrice] = useState('');
-  const [ocoStopLoss, setOcoStopLoss] = useState('');
-  const [ocoTakeProfit, setOcoTakeProfit] = useState('');
+  const [ocoVolume, setOcoVolume] = useState('0.001');
+  const [ocoEntryPrice, setOcoEntryPrice] = useState('50000');
+  const [ocoStopLoss, setOcoStopLoss] = useState('48500');
+  const [ocoTakeProfit, setOcoTakeProfit] = useState('53000');
 
   const handleSimpleOrder = async (side: 'buy' | 'sell') => {
     if (!simpleVolume || parseFloat(simpleVolume) <= 0) {
@@ -66,13 +66,23 @@ export function TradingPanel({ defaultPair = 'BTCUSD' }: TradingPanelProps) {
 
       if (data.success) {
         toast.success('Order placed successfully!');
-        // Reset form
-        setSimpleVolume('');
+        // Reset form to default values
+        setSimpleVolume('0.001');
         setSimplePrice('');
       } else {
-        toast.error(data.error || 'Failed to place order');
+        // Provide more specific error messages
+        const errorMsg = data.details || data.error || 'Failed to place order';
+        
+        if (errorMsg.includes('Insufficient funds') || errorMsg.includes('EOrder:Insufficient funds')) {
+          toast.error('❌ Insufficient funds in Kraken account. Please deposit funds or use validate mode for testing.');
+        } else if (errorMsg.includes('Invalid key') || errorMsg.includes('Permission denied')) {
+          toast.error('❌ Kraken API authentication error. Check your API keys.');
+        } else {
+          toast.error(`❌ ${errorMsg}`);
+        }
       }
     } catch (error: any) {
+      console.error('Error placing order:', error);
       toast.error(error.message || 'Error placing order');
     } finally {
       setLoading(false);
@@ -133,14 +143,24 @@ export function TradingPanel({ defaultPair = 'BTCUSD' }: TradingPanelProps) {
       if (data.success) {
         toast.success('OCO order placed successfully!');
         // Reset form
-        setOcoVolume('');
-        setOcoEntryPrice('');
-        setOcoStopLoss('');
-        setOcoTakeProfit('');
+        setOcoVolume('0.001');
+        setOcoEntryPrice('50000');
+        setOcoStopLoss('48500');
+        setOcoTakeProfit('53000');
       } else {
-        toast.error(data.error || 'Failed to place OCO order');
+        // Provide more specific error messages
+        const errorMsg = data.details || data.error || 'Failed to place OCO order';
+        
+        if (errorMsg.includes('Insufficient funds') || errorMsg.includes('EOrder:Insufficient funds')) {
+          toast.error('❌ Insufficient funds in Kraken account. Please deposit funds or use validate mode for testing.');
+        } else if (errorMsg.includes('Invalid key') || errorMsg.includes('Permission denied')) {
+          toast.error('❌ Kraken API authentication error. Check your API keys.');
+        } else {
+          toast.error(`❌ ${errorMsg}`);
+        }
       }
     } catch (error: any) {
+      console.error('Error placing OCO order:', error);
       toast.error(error.message || 'Error placing OCO order');
     } finally {
       setLoading(false);
