@@ -41,6 +41,7 @@ export default function AssetSelectionDashboard() {
   const [clusters, setClusters] = useState<Cluster[]>([]);
   const [loading, setLoading] = useState(false);
   const [calculating, setCalculating] = useState(false);
+  const [activeCluster, setActiveCluster] = useState('cluster-0');
 
   useEffect(() => {
     // Tentar carregar seleção atual silenciosamente
@@ -286,10 +287,16 @@ export default function AssetSelectionDashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Tabs defaultValue="cluster-0" className="w-full">
+              <Tabs value={activeCluster} onValueChange={setActiveCluster} className="w-full">
                 <TabsList className="grid w-full grid-cols-5 lg:grid-cols-10">
                   {clusters.map((cluster) => (
-                    <TabsTrigger key={cluster.clusterId} value={`cluster-${cluster.clusterId}`}>
+                    <TabsTrigger 
+                      key={cluster.clusterId} 
+                      value={`cluster-${cluster.clusterId}`}
+                      data-testid={`cluster-${cluster.clusterId}-tab`}
+                      aria-label={`Visualizar cluster ${cluster.clusterId}`}
+                      onClick={() => setActiveCluster(`cluster-${cluster.clusterId}`)}
+                    >
                       C{cluster.clusterId}
                     </TabsTrigger>
                   ))}
