@@ -163,6 +163,9 @@ export async function POST(request: NextRequest) {
                 const data = line.slice(6)
 
                 if (data === '[DONE]') {
+                  // Enviar sinal de conclusão para o frontend
+                  controller.enqueue(encoder.encode('data: [DONE]\n\n'))
+                  
                   // Salvar resposta completa do assistente
                   await prisma.aIMessage.create({
                     data: {
@@ -193,7 +196,7 @@ export async function POST(request: NextRequest) {
 
                   if (content) {
                     fullResponse += content
-                    controller.enqueue(encoder.encode(data + '\n'))
+                    controller.enqueue(encoder.encode(`data: ${data}\n\n`))
                   }
                 } catch (e) {
                   // Skip invalid JSON

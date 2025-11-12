@@ -99,13 +99,17 @@ export function AIChat() {
           partialRead = lines.pop() || ''
 
           for (const line of lines) {
+            if (line.trim() === '') continue // Skip empty lines
+            
             if (line.startsWith('data: ')) {
-              const data = line.slice(6)
+              const data = line.slice(6).trim()
 
               if (data === '[DONE]') {
                 setIsLoading(false)
                 return
               }
+
+              if (!data) continue // Skip empty data
 
               try {
                 const parsed = JSON.parse(data)
@@ -121,7 +125,7 @@ export function AIChat() {
                   })
                 }
               } catch (e) {
-                // Skip invalid JSON
+                console.error('Failed to parse JSON:', data, e)
               }
             }
           }
