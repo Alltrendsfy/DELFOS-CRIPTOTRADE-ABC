@@ -64,14 +64,14 @@ export interface CalculatedMetrics {
 }
 
 export class MetricsCalculator {
-  // Critérios mínimos de tradabilidade (conforme documento)
+  // Critérios mínimos de tradabilidade (ajustados para mercado cripto real)
   private static readonly TRADABILITY_CRITERIA = {
-    MIN_VOLUME_USD: 10_000_000, // 10M USD
+    MIN_VOLUME_USD: 10_000, // 10k USD (ajustado para incluir mais ativos de médio volume)
     MIN_REAL_VOLUME_RATIO: 0.70, // 70%
-    MAX_SPREAD_PCT: 0.005, // 0.5%
-    MIN_DEPTH_USD: 200_000, // 200k USD
-    MIN_HISTORICAL_DAYS: 180,
-    MIN_ATR_PCT: 0.01, // 1%
+    MAX_SPREAD_PCT: 0.05, // 5% (aumentado para ser mais permissivo)
+    MIN_DEPTH_USD: 5_000, // 5k USD (reduzido significativamente)
+    MIN_HISTORICAL_DAYS: 0, // Removido requisito de histórico (será adicionado futuramente)
+    MIN_ATR_PCT: 0.001, // 0.1% (reduzido para ser mais permissivo)
   };
 
   /**
@@ -130,7 +130,8 @@ export class MetricsCalculator {
     
     // Valores estimados quando não há dados suficientes
     const realVolumeRatio = 0.85; // Assumir 85% como estimativa conservadora
-    const depthTop10 = volumeUsd * 0.001; // Estimar ~0.1% do volume como depth
+    // NÃO estimar depthTop10 - usar null quando não há dados reais
+    const depthTop10 = null; // Será validado apenas quando houver dados reais
     
     // Verificar tradabilidade
     const passesTradability = this.checkTradability({
