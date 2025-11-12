@@ -109,13 +109,9 @@ export function DashboardContent() {
                 <h2 className="text-2xl font-bold text-white mb-2">
                   Bem-vindo à DELFOS! 🚀
                 </h2>
-                <p className="text-slate-300 mb-4">
+                <p className="text-slate-300">
                   Sua plataforma de trading inteligente está pronta. Em breve você poderá operar até 100 criptomoedas simultaneamente com nossa IA avançada.
                 </p>
-                <div className="flex items-center space-x-2 text-green-400">
-                  <BarChart3 className="h-5 w-5" />
-                  <span className="text-sm">Fase 6 - Reporting, Observability e Finalização Completa</span>
-                </div>
               </div>
               <div className="text-blue-400">
                 <Target className="h-12 w-12" />
@@ -137,9 +133,6 @@ export function DashboardContent() {
                 <Activity className="h-5 w-5 mr-2 text-blue-400" />
                 Status da Campanha
               </CardTitle>
-              <CardDescription className="text-slate-400">
-                Configuração inicial - Próximas fases incluirão trading automatizado
-              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
