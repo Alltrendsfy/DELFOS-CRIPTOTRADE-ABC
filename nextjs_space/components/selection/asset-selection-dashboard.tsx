@@ -233,7 +233,9 @@ export default function AssetSelectionDashboard() {
                 <Activity className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{selection.avgScore.toFixed(4)}</div>
+                <div className="text-2xl font-bold">
+                  {typeof selection.avgScore === 'number' ? selection.avgScore.toFixed(4) : '0.0000'}
+                </div>
                 <p className="text-xs text-muted-foreground">
                   Qualidade da seleção
                 </p>
@@ -316,12 +318,14 @@ export default function AssetSelectionDashboard() {
                           <CardContent className="space-y-2">
                             <div className="flex justify-between text-sm">
                               <span className="text-muted-foreground">Score:</span>
-                              <span className="font-medium">{asset.score.toFixed(4)}</span>
+                              <span className="font-medium">
+                                {typeof asset.score === 'number' ? asset.score.toFixed(4) : '0.0000'}
+                              </span>
                             </div>
                             <div className="flex justify-between text-sm">
                               <span className="text-muted-foreground">Volume 24h:</span>
                               <span className="font-medium">
-                                ${(asset.volume24h / 1_000_000).toFixed(1)}M
+                                ${typeof asset.volume24h === 'number' ? (asset.volume24h / 1_000_000).toFixed(1) : '0.0'}M
                               </span>
                             </div>
                             {asset.momentum24h !== null && (
