@@ -78,6 +78,26 @@ export default function AssetSelectionDashboard() {
       setCalculating(true);
       toast.info('Iniciando seleção de ativos...');
 
+      // Etapa 0: Verificar e sincronizar dados do mercado
+      toast.info('Verificando dados do mercado...');
+      const syncStatusResponse = await fetch('/api/market/sync');
+      const syncStatus = await syncStatusResponse.json();
+
+      if (!syncStatus.success || syncStatus.data.pairsCount === 0) {
+        toast.info('Sincronizando dados do mercado Kraken... (isso pode levar alguns minutos)');
+        
+        const syncResponse = await fetch('/api/market/sync', {
+          method: 'POST',
+        });
+
+        if (!syncResponse.ok) {
+          throw new Error('Erro ao sincronizar dados do mercado');
+        }
+
+        const syncData = await syncResponse.json();
+        toast.success(`Mercado sincronizado: ${syncData.results.pairs?.count || 0} pares carregados`);
+      }
+
       // Etapa 1: Calcular métricas
       toast.info('Calculando métricas dos ativos...');
       const metricsResponse = await fetch('/api/selection/calculate-metrics', {
